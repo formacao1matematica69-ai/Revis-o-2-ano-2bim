@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio Matemático 2º Ano</title>
+
+<style>
+
+body{
+font-family:Arial, sans-serif;
+background:linear-gradient(135deg,#1565c0,#42a5f5);
+margin:0;
+padding:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+background:white;
+width:90%;
+max-width:900px;
+padding:25px;
+border-radius:20px;
+box-shadow:0 0 20px rgba(0,0,0,0.3);
+}
+
+h1{
+text-align:center;
+color:#1565c0;
+}
+
+#nivel{
+font-size:22px;
+font-weight:bold;
+color:#d84315;
+margin-bottom:10px;
+}
+
+#progresso{
+width:100%;
+height:25px;
+background:#ddd;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+#barra{
+height:100%;
+width:0%;
+background:#4caf50;
+transition:0.5s;
+}
+
+#pergunta{
+font-size:24px;
+margin:20px 0;
+font-weight:bold;
+}
+
+button{
+width:100%;
+padding:15px;
+margin:8px 0;
+font-size:18px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+background:#1976d2;
+color:white;
+transition:.3s;
+}
+
+button:hover{
+background:#0d47a1;
+}
+
+.info{
+display:flex;
+justify-content:space-between;
+font-size:20px;
+margin-bottom:10px;
+}
+
+#mensagem{
+text-align:center;
+font-size:22px;
+font-weight:bold;
+margin-top:15px;
+height:30px;
+}
+
+#final{
+display:none;
+text-align:center;
+}
+
+#trofeu{
+font-size:80px;
+}
+
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<h1>🏆 Desafio Matemático</h1>
+
+<div id="quiz">
+
+<div class="info">
+<div>⭐ Pontos: <span id="pontos">0</span></div>
+<div>❤️ Vidas: <span id="vidas">3</span></div>
+</div>
+
+<div id="nivel"></div>
+
+<div id="progresso">
+<div id="barra"></div>
+</div>
+
+<div id="pergunta"></div>
+
+<button id="a"></button>
+<button id="b"></button>
+<button id="c"></button>
+
+<div id="mensagem"></div>
+
+</div>
+
+<div id="final">
+
+<div id="trofeu">🏆</div>
+
+<h2>Fim do Jogo!</h2>
+
+<h3 id="resultado"></h3>
+
+<button onclick="location.reload()">
+🔄 Jogar Novamente
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const acertoSom = new Audio("https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg");
+const erroSom = new Audio("https://actions.google.com/sounds/v1/cartoon/boing.ogg");
+const vitoriaSom = new Audio("https://actions.google.com/sounds/v1/cartoon/concussive_hit_guitar_boing.ogg");
+
+const perguntas = [
+
+{
+nivel:"🟢 Nível 1",
+pergunta:"Em um triângulo retângulo, o seno é:",
+op:["Cateto adjacente ÷ Hipotenusa",
+"Cateto oposto ÷ Hipotenusa",
+"Cateto oposto ÷ Cateto adjacente"],
+correta:1
+},
+
+{
+nivel:"🟢 Nível 1",
+pergunta:"O cosseno é:",
+op:["Cateto adjacente ÷ Hipotenusa",
+"Cateto oposto ÷ Hipotenusa",
+"Hipotenusa ÷ Cateto adjacente"],
+correta:0
+},
+
+{
+nivel:"🟢 Nível 1",
+pergunta:"Se o cateto oposto mede 6 e a hipotenusa 10, o seno vale:",
+op:["0,4","0,5","0,6"],
+correta:2
+},
+
+{
+nivel:"🟡 Nível 2",
+pergunta:"Prisma: 5m x 4m x 3m. Volume?",
+op:["60 m³","20 m³","12 m³"],
+correta:0
+},
+
+{
+nivel:"🟡 Nível 2",
+pergunta:"Área da base de um cubo de aresta 8 cm:",
+op:["16 cm²","64 cm²","32 cm²"],
+correta:1
+},
+
+{
+nivel:"🟡 Nível 2",
+pergunta:"Pirâmide com lado da base 6m. Área da base?",
+op:["12 m²","24 m²","36 m²"],
+correta:2
+},
+
+{
+nivel:"🟡 Nível 2",
+pergunta:"Pirâmide: área da base=36m² e altura=9m. Volume?",
+op:["108 m³","54 m³","72 m³"],
+correta:0
+},
+
+{
+nivel:"🔴 Nível 3",
+pergunta:"Base=10cm e área lateral=240cm². Área total?",
+op:["340 cm²","240 cm²","300 cm²"],
+correta:0
+},
+
+{
+nivel:"🔴 Nível 3",
+pergunta:"Prisma 8x5x4. Área total?",
+op:["164 cm²","184 cm²","204 cm²"],
+correta:1
+},
+
+{
+nivel:"🔴 Nível 3",
+pergunta:"Pirâmide: lado=12cm e geratriz=10cm. Área total?",
+op:["384 cm²","324 cm²","336 cm²"],
+correta:0
+}
+
+];
+
+let atual=0;
+let pontos=0;
+let vidas=3;
+
+const pergunta=document.getElementById("pergunta");
+const nivel=document.getElementById("nivel");
+
+function carregar(){
+
+if(atual>=perguntas.length || vidas<=0){
+
+document.getElementById("quiz").style.display="none";
+document.getElementById("final").style.display="block";
+
+document.getElementById("resultado").innerHTML=
+"Pontuação Final: "+pontos+" pontos";
+
+vitoriaSom.play();
+
+return;
+}
+
+let p=perguntas[atual];
+
+nivel.innerHTML=p.nivel;
+pergunta.innerHTML=p.pergunta;
+
+a.innerHTML="A) "+p.op[0];
+b.innerHTML="B) "+p.op[1];
+c.innerHTML="C) "+p.op[2];
+
+let progresso=((atual)/perguntas.length)*100;
+barra.style.width=progresso+"%";
+}
+
+function responder(opcao){
+
+if(opcao===perguntas[atual].correta){
+
+acertoSom.play();
+
+pontos+=10;
+
+document.getElementById("mensagem").innerHTML=
+"✅ Muito bem!";
+
+}
+else{
+
+erroSom.play();
+
+vidas--;
+
+document.getElementById("mensagem").innerHTML=
+"❌ Resposta incorreta!";
+
+}
+
+document.getElementById("pontos").innerHTML=pontos;
+document.getElementById("vidas").innerHTML=vidas;
+
+setTimeout(()=>{
+document.getElementById("mensagem").innerHTML="";
+atual++;
+carregar();
+},1000);
+
+}
+
+a.onclick=()=>responder(0);
+b.onclick=()=>responder(1);
+c.onclick=()=>responder(2);
+
+carregar();
+
+</script>
+
+</body>
+</html>
